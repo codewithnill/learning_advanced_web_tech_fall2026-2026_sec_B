@@ -21,18 +21,27 @@ export default async function course_detail_page({
   );
 
   return(
-    <div>
-      <h1>{course.name}</h1>
-      <p>Code: {course.code}</p>
-      <p>Credits: {course.credits}</p>
-      <p>Prerequisite: {course.prereq.length===0 ? "None":course.prereq.join(", ")}</p>
-      <p>Seats: {course.enrolled} / {max_seats}</p>
+    <div className="page-stack">
+      <header className="page-heading">
+        <p className="eyebrow">COURSE DETAILS</p>
+        <h1>{course.name}</h1>
+        <p className="page-intro">Review course requirements and current seat availability.</p>
+      </header>
 
-      {missing_prereq
-        ? <p>Not eligible: missing {missing_prereq}</p>
-        : <p>Eligible</p>}
+      <section className="content-card detail-card">
+        <div className="detail-grid">
+          <div><span className="detail-label">Course code</span><strong>{course.code}</strong></div>
+          <div><span className="detail-label">Credits</span><strong>{course.credits}</strong></div>
+          <div><span className="detail-label">Prerequisite</span><strong>{course.prereq.length===0 ? "None":course.prereq.join(", ")}</strong></div>
+          <div><span className="detail-label">Seats</span><strong>{course.enrolled} / {max_seats}</strong></div>
+        </div>
 
-      <Link href="/registration/courses">Back to courses</Link>
+        {missing_prereq
+          ? <p className="eligibility eligibility-no">Not eligible: missing {missing_prereq}</p>
+          : <p className="eligibility eligibility-yes">Eligible to register</p>}
+
+        <Link className="text-link" href="/registration/courses">Back to courses</Link>
+      </section>
     </div>
   );
 }

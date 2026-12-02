@@ -11,18 +11,17 @@ function CourseCard({
   on_take:(code:string)=>void;
 }){
   return(
-    <div>
+    <article className="course-card">
       <h3>{course.code} - {course.name}</h3>
-      <p>Credits: {course.credits}</p>
-      <p>Prerequisite: {course.prereq.length===0 ? "None":course.prereq.join(", ")}</p>
-      <p>Seats: {course.enrolled} / {max_seats}</p>
-      <p>
-        {course.enrolled===max_seats
-          ? "FULL"
-          : (max_seats-course.enrolled)+" seats left"}
-      </p>
+      <p className="muted-text">{course.credits} credits · {course.prereq.length===0 ? "No prerequisite": "Prerequisite: "+course.prereq.join(", ")}</p>
+      <div className="course-card-footer">
+        <span className="seat-count">{course.enrolled} / {max_seats} seats</span>
+        <span className={course.enrolled===max_seats ? "status-tag status-full":"status-tag status-open"}>
+          {course.enrolled===max_seats ? "FULL":(max_seats-course.enrolled)+" left"}
+        </span>
+      </div>
       <button onClick={()=>on_take(course.code)}>Take</button>
-    </div>
+    </article>
   );
 }
 
@@ -34,14 +33,17 @@ function RegisteredList({
   on_drop:(code:string)=>void;
 }){
   if(courses.length===0){
-    return <p>No registered courses.</p>;
+    return <p className="empty-message">No registered courses yet.</p>;
   }
 
   return(
-    <div>
+    <div className="registered-list">
       {courses.map((course)=>(
-        <div key={course.code}>
-          <p>{course.code} - {course.name} ({course.credits} credits)</p>
+        <div className="registered-row" key={course.code}>
+          <div>
+            <strong>{course.code}</strong>
+            <p className="muted-text">{course.name} · {course.credits} credits</p>
+          </div>
           <button onClick={()=>on_drop(course.code)}>Drop</button>
         </div>
       ))}
@@ -116,33 +118,50 @@ export default function Register_Page(){
   const total_credits=registered.reduce((sum,item)=>sum+item.credits,0);
 
   return(
-    <div>
-      <h1>Register Courses</h1>
+    <div className="page-stack">
+      <header className="page-heading">
+        <p className="eyebrow">REGISTRATION</p>
+        <h1>Select your courses</h1>
+        <p className="page-intro">Choose courses that meet your prerequisites and fit your credit limit.</p>
+      </header>
 
-      <h2>Registration Rules</h2>
-      <ol>
-        <li>You cannot register for the same course twice.</li>
-        <li>You must complete every prerequisite first.</li>
-        <li>The course must have an available seat.</li>
-        <li>Your total credits cannot exceed 17.</li>
-      </ol>
+      <section className="rules-strip">
+        <strong>Check before taking a course:</strong>
+        <span>No duplicates</span>
+        <span>Prerequisites completed</span>
+        <span>Open seats</span>
+        <span>17 credits maximum</span>
+      </section>
 
-      <h2>Offered Courses</h2>
-      {courses.map((course)=>(
-        <CourseCard
-          key={course.code}
-          course={course}
-          on_take={take_course}
-        />
-      ))}
+      <div className="register-layout">
+        <section className="course-section">
+          <div className="section-heading">
+            <h2>Offered courses</h2>
+            <span>{courses.length} courses</span>
+          </div>
+          <div className="course-grid">
+            {courses.map((course)=>(
+              <CourseCard
+                key={course.code}
+                course={course}
+                on_take={take_course}
+              />
+            ))}
+          </div>
+        </section>
 
-      <h2>Registered Courses</h2>
-      <RegisteredList courses={registered} on_drop={drop_course} />
-      <p>Total credits: {total_credits} / {max_credits}</p>
-
-      {message && (
-        <p style={{color:is_success ? "green":"red"}}>{message}</p>
-      )}
+        <aside className="register-sidebar">
+          <section className="content-card register-summary">
+            <p className="eyebrow">YOUR REGISTRATION</p>
+            <h2>Registered courses</h2>
+            <p className="credit-total"><span>Total credits</span><strong>{total_credits} / {max_credits}</strong></p>
+            {message
+              ? <p className={is_success ? "feedback feedback-success":"feedback feedback-error"} role="status">{message}</p>
+              : <p className="feedback feedback-empty">Choose a course to see the result here.</p>}
+            <RegisteredList courses={registered} on_drop={drop_course} />
+          </section>
+        </aside>
+      </div>
     </div>
   );
 }
