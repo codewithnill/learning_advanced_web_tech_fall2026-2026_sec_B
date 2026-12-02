@@ -2,6 +2,8 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {initial_courses,student,max_seats} from "../../data";
 
+export const instant=false;
+
 export default async function course_detail_page({
   params,
 }:{
