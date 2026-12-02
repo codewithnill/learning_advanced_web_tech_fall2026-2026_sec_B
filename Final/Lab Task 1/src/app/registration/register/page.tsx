@@ -3,6 +3,29 @@
 import {useState} from "react";
 import {initial_courses,max_seats,max_credits,student} from "../data";
 
+function RegisteredList({
+  courses,
+  on_drop,
+}:{
+  courses:typeof initial_courses;
+  on_drop:(code:string)=>void;
+}){
+  if(courses.length===0){
+    return <p>No registered courses.</p>;
+  }
+
+  return(
+    <div>
+      {courses.map((course)=>(
+        <div key={course.code}>
+          <p>{course.code} - {course.name} ({course.credits} credits)</p>
+          <button onClick={()=>on_drop(course.code)}>Drop</button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function register_page(){
   const [courses,setCourses]=useState(initial_courses);
   const [registered,setRegistered]=useState<typeof initial_courses>([]);
@@ -53,13 +76,30 @@ export default function register_page(){
     setIs_success(true);
   }
 
+  function drop_course(code:string){
+    const course=registered.find((item)=>item.code===code);
+
+    if(!course) return;
+
+    setRegistered(registered.filter((item)=>item.code!==code));
+    setCourses(courses.map((item)=>item.code===code
+      ? {...item,enrolled:item.enrolled-1}
+      : item
+    ));
+    setMessage(course.name+" dropped successfully.");
+    setIs_success(true);
+  }
+
+  const total_credits=registered.reduce((sum,item)=>sum+item.credits,0);
+
   return(
     <div>
       <h1>Register Courses</h1>
 
+      <h2>Offered Courses</h2>
       {courses.map((course)=>(
         <div key={course.code}>
-          <h2>{course.code} - {course.name}</h2>
+          <h3>{course.code} - {course.name}</h3>
           <p>Credits: {course.credits}</p>
           <p>Prerequisite: {course.prereq.length===0 ? "None":course.prereq.join(", ")}</p>
           <p>Seats: {course.enrolled} / {max_seats}</p>
@@ -71,6 +111,10 @@ export default function register_page(){
           <button onClick={()=>take_course(course.code)}>Take</button>
         </div>
       ))}
+
+      <h2>Registered Courses</h2>
+      <RegisteredList courses={registered} on_drop={drop_course} />
+      <p>Total credits: {total_credits} / {max_credits}</p>
 
       {message && (
         <p style={{color:is_success ? "green":"red"}}>{message}</p>
