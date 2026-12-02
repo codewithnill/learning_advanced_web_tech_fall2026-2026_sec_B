@@ -49,7 +49,7 @@ function RegisteredList({
   );
 }
 
-export default function register_page(){
+export default function Register_Page(){
   const [courses,setCourses]=useState(initial_courses);
   const [registered,setRegistered]=useState<typeof initial_courses>([]);
   const [message,setMessage]=useState("");
