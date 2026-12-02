@@ -3,6 +3,29 @@
 import {useState} from "react";
 import {initial_courses,max_seats,max_credits,student} from "../data";
 
+function CourseCard({
+  course,
+  on_take,
+}:{
+  course:typeof initial_courses[number];
+  on_take:(code:string)=>void;
+}){
+  return(
+    <div>
+      <h3>{course.code} - {course.name}</h3>
+      <p>Credits: {course.credits}</p>
+      <p>Prerequisite: {course.prereq.length===0 ? "None":course.prereq.join(", ")}</p>
+      <p>Seats: {course.enrolled} / {max_seats}</p>
+      <p>
+        {course.enrolled===max_seats
+          ? "FULL"
+          : (max_seats-course.enrolled)+" seats left"}
+      </p>
+      <button onClick={()=>on_take(course.code)}>Take</button>
+    </div>
+  );
+}
+
 function RegisteredList({
   courses,
   on_drop,
@@ -96,20 +119,21 @@ export default function register_page(){
     <div>
       <h1>Register Courses</h1>
 
+      <h2>Registration Rules</h2>
+      <ol>
+        <li>You cannot register for the same course twice.</li>
+        <li>You must complete every prerequisite first.</li>
+        <li>The course must have an available seat.</li>
+        <li>Your total credits cannot exceed 17.</li>
+      </ol>
+
       <h2>Offered Courses</h2>
       {courses.map((course)=>(
-        <div key={course.code}>
-          <h3>{course.code} - {course.name}</h3>
-          <p>Credits: {course.credits}</p>
-          <p>Prerequisite: {course.prereq.length===0 ? "None":course.prereq.join(", ")}</p>
-          <p>Seats: {course.enrolled} / {max_seats}</p>
-          <p>
-            {course.enrolled===max_seats
-              ? "FULL"
-              : (max_seats-course.enrolled)+" seats left"}
-          </p>
-          <button onClick={()=>take_course(course.code)}>Take</button>
-        </div>
+        <CourseCard
+          key={course.code}
+          course={course}
+          on_take={take_course}
+        />
       ))}
 
       <h2>Registered Courses</h2>
